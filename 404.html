@@ -935,7 +935,7 @@ async function cartRecebe(m){S.ctBusy=false;if(!m.ok){toast(m.err==='login'?'Ent
 
 /* ===== robô de liberação ===== */
 const RB_RES={liberada:['Liberada pelo robô','p-ok'],ja_liberada:['Já liberada no SGO','p-ok'],devolvida:['Devolvida à parceira','p-dvp'],tatico:['Manual · tático','p-man'],manual:['Manual · tático','p-man'],cancelada:['Obra cancelada','p-bad'],nao_encontrada:['Não encontrada no SGO','p-bad'],erro:['Erro · ver detalhe','p-bad'],pronta:['Pronta para liberar','p-info'],pronta_parc:['Parceira não assinou a AEO','p-dvp'],pulada:['Já tratada','p-n']};
-const RB_ZIP='grt-robo.zip?v=2.1.1';
+const RB_ZIP='grt-robo.zip?v=2.1.2';
 const rbJobs=k=>Object.values(S.RB).filter(j=>j&&j.tipo==='job'&&(perOn()?perWeeks():[k]).includes(j.wk)).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
 const rbOn=()=>!!(S.rbExt&&Date.now()-S.rbExt.at<40e3);
 const rbPost=(cmd,o={})=>window.postMessage({grtRoboCmd:cmd,...o},location.origin);
