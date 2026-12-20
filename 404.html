@@ -372,6 +372,7 @@ body.auth #authv{display:block;min-height:100vh;grid-template-columns:none}
 .areasel{display:flex;align-items:center;gap:8px;background:#12131e;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 12px;margin-left:10px}.areasel span{font-size:12px;color:var(--mut)}.areasel select{background:var(--card);color:var(--ink);border:0;border-radius:8px;min-height:34px;padding:0 10px;font-weight:600}
 .tabsa{margin-top:6px;align-items:center;gap:4px}.tabsa .note{margin-right:6px;min-width:84px}
 .ico-s{margin-left:6px;width:26px;height:26px;font-size:13px;vertical-align:middle}.lnk{all:unset;cursor:pointer;color:var(--cobInk,#ffb766);font-size:11.5px;margin-left:6px}.lnk:hover{text-decoration:underline}
+input::placeholder,textarea::placeholder{color:#5d6577;opacity:1;font-style:italic}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
@@ -457,7 +458,7 @@ const RES=['','Sim','Parcial','Não','Devolvida'];
 const ETAPAS=[['','Aguardando devolutiva'],['Sim','Resolvida'],['Parcial','Resolvida parcial'],['Devolvida','Devolvida à parceira'],['Não','Removida / não resolvida']];const ETA_AC={Sim:'Manter programação',Parcial:'Manter parcialmente',Devolvida:'',Não:'Remover programação'};
 const ENV_ST=['Pendente','Enviado','Enviado parcial','Recebido','Não enviado'];
 const DET={
- reserva:[['reserva','Diagrama'],['codigo','Código'],['centro','Centro','centro'],['lote','Lote'],['qtd','Qtd','n'],['un','Un.'],['sap1','Cód. SAP 1'],['sap2','Cód. SAP 2'],['deposito','Depósito','dep'],['ponto','Pto. descarga'],['just','Justificativa'],['obs','Obs. Equatorial','sel',OBS_RES]],
+ reserva:[['reserva','Diagrama'],['codigo','Código'],['centro','Centro','centro'],['lote','Lote'],['qtd','Qtd','n'],['un','Un.'],['sap1','Ctg.item'],['sap2','Reserva/ReqComp'],['deposito','Depósito','dep'],['ponto','Pto. descarga'],['just','Justificativa'],['obs','Obs. Equatorial','sel',OBS_RES]],
  estoque:[['codigo','Código material'],['descricao','Descrição'],['nec','Necessidade','n'],['deposito','Depósito','dep']],
  recurso:[['valor','Valor (R$)','n'],['just','Justificativa'],['obs','Obs. Equatorial','sel',OBS_REC]],
  projeto:[['titulo','Título do e-mail (com CAD)'],['just','Justificativa da alteração'],['obs','Obs. Equatorial','sel',OBS_PRJ]],
@@ -915,6 +916,8 @@ function vLista(){const k=S.wk,f=S.filt;const tk=qToks(f.q),multi=tk.length>1,NS
  if(ex)h+=`<p class="note" style="margin-top:12px">${ex} registros de exemplo carregados para você testar. <button class="sm dang" data-a="clearEx" data-eu>Apagar exemplos</button></p>`;
  return h+'</div>'}
 
+// modelo em cinza em cada linha (só exemplo, não é valor)
+const DET_PH={reserva:{sap1:'L',sap2:'3'}};
 function detTable(r){const d=T(r.tipo).d;if(!d)return`<p class="note">Este tipo não tem tabela de detalhe no seu modelo. Use a observação da devolutiva.</p>`;
  const cols=DET[d],it=r.itens||[];
  const cell=(c,v,i)=>{const [f,,ty,o]=c,a=`data-it="${i}" data-f="${f}"`;
@@ -923,7 +926,7 @@ function detTable(r){const d=T(r.tipo).d;if(!d)return`<p class="note">Este tipo 
   if(ty==='dep')return`<td><select ${a}>${opt(['',...(DEP[r.parc]||[...DEP.DPL,...DEP.ULTRA])],v)}</select></td>`;
   if(ty==='centro')return`<td><select ${a}>${opt(['','CM02','CM08'],v||CENTRO[r.parc]||'')}</select></td>`;
   if(d==='outros')return`<td><textarea ${a}>${esc(v)}</textarea></td>`;
-  return`<td><input ${a} ${ty==='n'?'inputmode="decimal"':''} ${ty==='d'?'type="date"':''} value="${esc(v)}"></td>`};
+  const ph=(DET_PH[d]||{})[f]||'';return`<td><input ${a} ${ty==='n'?'inputmode="decimal"':''} ${ty==='d'?'type="date"':''} value="${esc(v)}"${ph?` placeholder="${esc(ph)}"`:''}></td>`};
  let h=`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>`;
  h+=it.map((x,i)=>`<tr>${cols.map(c=>cell(c,x[c[0]],i)).join('')}<td><button class="sm dang" data-delit="${i}" aria-label="Remover linha">Remover</button></td></tr>`).join('');
  h+=`</tbody></table></div><div class="row" style="margin-top:8px"><button class="sm" data-a="addit">Adicionar linha</button>${d==='reserva'&&it.length?'<button class="sm" data-a="allIns" data-treat>Todos como Inserido</button>':''}${d==='recurso'?`<span class="note">Total: ${brl(it.reduce((a,x)=>a+num(x.valor),0))}</span>`:''}${d==='estoque'?`<span class="note">As linhas entram em Materiais e envios da semana.</span>`:''}</div>`;
@@ -947,11 +950,11 @@ const pAcao=v=>{const n=nz(v);if(!n)return'';const m=n.includes('manter'),r=n.in
 const pParc=v=>{const n=nz(v),u=n.includes('ultra'),d=n.includes('dpl');return u&&!d?'ULTRA':d&&!u?'DPL':''};
 const pick=(arr,v)=>{const n=nz(v);if(!n)return'';return arr.find(o=>o&&nz(o)===n)||arr.find(o=>o&&nz(o).startsWith(n.slice(0,14)))||String(v).trim()};
 const FLAT=[['nota','Nota'],['pep','PEP'],['descricao','Descrição da obra'],['parc','Parceira'],['dataExec','Data execução'],['tipo','Tipo de restrição'],['dataEnvio','Data envio da restrição'],
-['reserva','Diagrama de rede'],['rcod','Código material (reserva)'],['centro','Centro'],['lote','Lote'],['qtd','Quantidade (reserva)'],['un','Unidade'],['sap1','Código SAP 1'],['sap2','Código SAP 2'],['rdep','Depósito (reserva)'],['ponto','Ponto de descarga'],
+['reserva','Diagrama de rede'],['rcod','Código material (reserva)'],['centro','Centro'],['lote','Lote'],['qtd','Quantidade (reserva)'],['un','Unidade'],['sap1','Ctg.item'],['sap2','Reserva/ReqComp'],['rdep','Depósito (reserva)'],['ponto','Ponto de descarga'],
 ['acod','Código material (almox.)'],['adesc','Descrição material (almox.)'],['nec','Necessidade'],['mb52','MB52 (saldo virtual)'],['mb5t','MB5T (em trânsito)'],['total','Total a enviar'],['adep','Depósito (almox.)'],['req','Requisição criada (logística)'],['aenv','Quantidade enviada (logística)'],
 ['valor','Valor (R$)'],['titulo','Título do e-mail (projeto)'],['si','Nº SI'],['sist','Status SI'],['cidade','Cidade'],['bairro','Bairro'],['rua','Rua'],['ci','Coordenada inicial'],['cf','Coordenada final'],['tdata','Data necessidade (trânsito)'],['hora','Horário'],
 ['just','Justificativa / solicitação'],['obs','Obs Equatorial'],['d1Data','Data 1ª devolutiva'],['d1Res','Resolvido na 1ª?'],['d1Obs','Observação 1ª devolutiva'],['dfData','Data devolutiva final'],['dfRes','Resolvido na final?'],['acao','Ação final']];
-const FH={};FLAT.forEach(([k,h])=>FH[nz(h)]=k);FH[nz('Nº da reserva')]='reserva';FH[nz('Diagrama')]='reserva';
+const FH={};FLAT.forEach(([k,h])=>FH[nz(h)]=k);FH[nz('Nº da reserva')]='reserva';FH[nz('Código SAP 1')]='sap1';FH[nz('Código SAP 2')]='sap2';FH[nz('Cód. SAP 1')]='sap1';FH[nz('Cód. SAP 2')]='sap2';FH[nz('Diagrama')]='reserva';
 const HEADKEYS=['nota','pep','descricao','parc','dataExec','tipo','dataEnvio'];
 const OBS_ALL=[...new Set([...OBS_RES,...OBS_PRJ])];
 const sv=v=>String(v??'').trim();
