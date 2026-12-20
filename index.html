@@ -1591,18 +1591,11 @@ const core=el('g',{class:'core'});
 el('circle',{cx:CX,cy:CY,r:98,fill:'url(#coreg)'},core);
 el('circle',{cx:CX,cy:CY,r:106,fill:'none',stroke:'rgba(255,210,140,.5)','stroke-width':1.2},core);
 el('circle',{cx:CX,cy:CY,r:98,fill:'url(#shade)'},core);
-// logo: G = seta do ciclo · R · T = poste com cruzeta e isoladores
-const L=el('g',{class:'logo'},core);const X=CX,Y=CY-8;
-const gx=X-50,gy=Y-5,gr=24,p1=[gx+gr*Math.cos(-Math.PI/4),gy+gr*Math.sin(-Math.PI/4)];
-const traços=[
- `M ${p1[0]} ${p1[1]} A ${gr} ${gr} 0 1 0 ${gx+gr} ${gy} L ${gx+7} ${gy}`,
- (()=>{const bx=-Math.SQRT1_2,by=-Math.SQRT1_2,rot=(a)=>[bx*Math.cos(a)-by*Math.sin(a),bx*Math.sin(a)+by*Math.cos(a)];const tx=p1[0]+4,ty=p1[1]+4,[ax,ay]=rot(.6),[cx2,cy2]=rot(-.6);return `M ${tx+ax*12} ${ty+ay*12} L ${tx} ${ty} L ${tx+cx2*12} ${ty+cy2*12}`})(),
- `M ${X-15} ${Y+19} V ${Y-29} H ${X+1} a 12 12 0 0 1 0 24 H ${X-15} M ${X} ${Y-5} L ${X+15} ${Y+19}`,
- `M ${X+50} ${Y+19} V ${Y-31} M ${X+31} ${Y-21} H ${X+69} M ${X+37} ${Y-9} H ${X+63}`];
-traços.forEach((d,i)=>{const p=el('path',{d,class:'lt'},L);const n=p.getTotalLength();p.style.strokeDasharray=n;p.style.strokeDashoffset=RM?0:n;p.style.animation=RM?'none':`drw 1.1s ${.2+i*.35}s cubic-bezier(.6,.1,.2,1) forwards`});
-[[X+33,Y-26],[X+67,Y-26],[X+39,Y-14],[X+61,Y-14]].forEach(([x,y],i)=>{const c=el('circle',{cx:x,cy:y,r:3,class:'iso'},L);c.style.animationDelay=(1.6+i*.08)+'s'});
-el('text',{x:CX,y:CY+40,class:'s'},core).textContent='TRATAMENTO DE RESTRIÇÕES';
-el('text',{x:CX,y:CY+56,class:'s s2'},core).textContent='CICLO SEMANAL';
+// símbolo: ciclo com o check da devolutiva
+const sc=1.75,L=el('g',{class:'logo',transform:`translate(${CX-32*sc} ${CY-14-32*sc}) scale(${sc})`},core);
+['M18 30a14 14 0 0 1 24-9','M42 14v8h-8','M46 34a14 14 0 0 1-24 9','M22 50v-8h8','M26 32l5 5 8-9'].forEach((d,i)=>{const p=el('path',{d,class:'lt'},L);p.style.strokeWidth=(4.2)+'px';const n=p.getTotalLength();p.style.strokeDasharray=n;p.style.strokeDashoffset=RM?0:n;p.style.animation=RM?'none':`drw 1.1s ${.2+i*.3}s cubic-bezier(.6,.1,.2,1) forwards`});
+el('text',{x:CX,y:CY+52,class:'s'},core).textContent='RESTRIÇÕES DE OBRAS';
+el('text',{x:CX,y:CY+68,class:'s s2'},core).textContent='TRATAMENTO E DEVOLUTIVAS';
 // pulsos saindo do centro para a etapa ativa
 let ativo=0,t0=performance.now();
 function tick(ts){const k=((ts-t0)/1800);const i=Math.floor(k)%ETAPAS.length,f=k%1;
