@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GRT · Gestão de restrições</title>
+<title>Restrições de obras · Fluxo de tratamento e devolutivas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%23ff8a1f%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2030a14%2014%200%200%201%2024-9%22/%3E%3Cpath%20d%3D%22M42%2014v8h-8%22/%3E%3Cpath%20d%3D%22M46%2034a14%2014%200%200%201-24%209%22/%3E%3Cpath%20d%3D%22M22%2050v-8h8%22/%3E%3Cpath%20d%3D%22M26%2032l5%205%208-9%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -210,7 +211,7 @@ h1,h2,h3{letter-spacing:-.005em}
 /* menu lateral */
 .side{background:linear-gradient(180deg,#0c0d17,#090a12);border-right:1px solid var(--line);padding:18px 14px}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 6px 16px}.brand .lg0{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 12px rgba(255,120,30,.35))}
-.brand b{font:700 19px/1 "Space Grotesk",Inter,sans-serif;color:var(--ink);letter-spacing:.08em}.brand span{font-size:10.5px;color:var(--mut);letter-spacing:.02em;margin-top:3px}
+.brand b{font:700 15px/1.15 "Space Grotesk",Inter,sans-serif;color:var(--ink);letter-spacing:0}.brand span{font-size:10.5px;color:var(--mut);letter-spacing:.02em;margin-top:3px}
 .side .ns{font:500 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#6f6e80;margin:14px 10px 4px}
 .side nav a,.side nav button{color:#c9c7d4;position:relative;border-radius:10px;transition:background .15s,color .15s}
 .side nav a:hover,.side nav button:hover{background:rgba(255,255,255,.04);color:#fff}
@@ -370,7 +371,7 @@ body.auth #authv{display:block;min-height:100vh;grid-template-columns:none}
 <body class="auth">
 <div class="shell">
 <aside class="side" id="side">
-  <div class="brand"><svg class="lg0" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="bgL" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffd27a"/><stop offset=".6" stop-color="#ff8a1f"/><stop offset="1" stop-color="#c8320c"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#bgL)"/><g fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.6 22.6A11 11 0 1 0 31 33h-7"/><path d="M17.5 21.7l5.1.9.4-5.3"/><path d="M42 44V20M33.5 24.5h17M36.5 30h11"/></g></svg><div><b>GRT</b><span>Gerência de Obras e Manutenção</span></div></div>
+  <div class="brand"><svg class="lg0" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ff8a1f"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 30a14 14 0 0 1 24-9"/><path d="M42 14v8h-8"/><path d="M46 34a14 14 0 0 1-24 9"/><path d="M22 50v-8h8"/><path d="M26 32l5 5 8-9"/></g></svg><div><b>Restrições de obras</b><span>Fluxo de tratamento e devolutivas</span></div></div>
   <nav id="nav">
     <a href="#semana"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Visão da semana</a>
     <div class="ns">Restrições</div>
@@ -661,7 +662,7 @@ function cardGrp(){const k=S.wk,nm=S.emp||'Leste',s=tratSum(k),rsW=ofWeek(k),RL=
  const F=(w,z)=>`${w} ${z}px "Space Grotesk",Inter,sans-serif`,I=(w,z)=>`${w} ${z}px Inter,sans-serif`;
  const rr=(x,y,w,h,r,fill)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill()};
  g.fillStyle='#f4f6fc';g.fillRect(0,0,W,H);rr(40,40,W-80,H-80,40,'#ffffff');
- g.fillStyle='#1240e0';g.font=F(600,64);g.fillText('GRT · '+nm,96,150);
+ g.fillStyle='#1240e0';g.font=F(600,64);g.fillText('Restrições de obras · '+nm,96,150);
  g.fillStyle='#5a6173';g.font=I(400,34);g.fillText('Restrições da '+wn(k)+' · obras da '+wn(shift(k,1))+' em diante',96,205);
  const cx=W-200,cy=150;g.lineWidth=26;g.strokeStyle='#e7ebf7';g.beginPath();g.arc(cx,cy,78,0,Math.PI*2);g.stroke();g.strokeStyle='#11a05a';g.lineCap='round';g.beginPath();g.arc(cx,cy,78,-Math.PI/2,-Math.PI/2+Math.PI*2*res/100);g.stroke();
  g.fillStyle='#10131c';g.font=F(600,44);g.textAlign='center';g.fillText(s.n?res+'%':'—',cx,cy+16);g.font=I(400,22);g.fillStyle='#5a6173';g.fillText('resolução',cx,cy+122);
@@ -677,7 +678,7 @@ function cardGrp(){const k=S.wk,nm=S.emp||'Leste',s=tratSum(k),rsW=ofWeek(k),RL=
  g.fillStyle=RL.length?'#b42318':'#11703f';g.font=F(600,36);g.fillText(RL.length?`${RL.length} obra${RL.length>1?'s':''} para retirar da programação da ${wn(shift(k,1))}`:'Nenhuma obra para retirar da programação',96,y);y+=50;
  g.font=I(400,28);g.fillStyle='#10131c';RL.slice(0,6).forEach(({r,why})=>{g.fillText(`${r.nota}${r.parc?' · '+r.parc:''}`,96,y);g.textAlign='right';g.fillStyle='#5a6173';g.fillText(why,W-96,y);g.textAlign='left';g.fillStyle='#10131c';y+=44});
  if(RL.length>6){g.fillStyle='#5a6173';g.fillText('+'+(RL.length-6)+' no sistema',96,y)}
- g.fillStyle='#9aa3ba';g.font=I(400,22);g.fillText('Gerado em '+dmh(new Date())+' · GRT · Gestão de restrições',96,H-80);
+ g.fillStyle='#9aa3ba';g.font=I(400,22);g.fillText('Gerado em '+dmh(new Date())+' · Restrições de obras · Fluxo de tratamento e devolutivas',96,H-80);
  const url=c.toDataURL('image/png'),o=document.createElement('div');o.className='ovl';o.innerHTML=`<div class="bx"><div class="row"><b>Card da ${wn(k)} · ${esc(nm)}</b><span class="sp"></span><button class="sm" data-x>Fechar</button></div><img src="${url}" alt="Card de fechamento da ${wn(k)}"><div class="row"><a class="btn pri" download="GRT_${k}_${nm}.png" href="${url}" style="display:inline-flex;align-items:center">Baixar imagem</a><button data-cp>Copiar imagem</button></div></div>`;
  o.addEventListener('click',async ev=>{if(ev.target===o||ev.target.closest('[data-x]'))o.remove();if(ev.target.closest('[data-cp]')){try{const b=await new Promise(r=>c.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('Imagem copiada. Cole no grupo.')}catch(e){toast('Não deu para copiar aqui. Use Baixar imagem.')}}});document.body.appendChild(o)}
 
@@ -1539,14 +1540,14 @@ function authHTML(){const t=AUTH.tab;const m=AUTH.msg?`<div class="amsg ${AUTH.o
  else if(t==='nova')f=`<span class="achip">Acesso</span><h2 class="ah2">Nova senha</h2><p class="note">Crie sua nova senha de acesso.</p>
   <form id="fNova" class="fg" style="margin-top:14px"><label class="f"><span>Nova senha</span><input type="password" id="nPass" autocomplete="new-password" minlength="8" required></label><label class="f"><span>Repita a nova senha</span><input type="password" id="nPass2" autocomplete="new-password" required></label><button class="pri" type="submit" ${AUTH.busy?'disabled':''}>Salvar nova senha</button></form>${m}`;
  return`<canvas id="aemb" aria-hidden="true"></canvas><div class="glow"></div><div class="grain"></div>
-<div class="top"><span class="mk">G</span><div><b>Gerência de Obras e Manutenção</b><span> · Executiva de Obras</span></div><span class="sp"></span><span><span class="dot"></span>Sistema online</span></div>
+<div class="top"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true" style="background:none;padding:0"><circle cx="32" cy="32" r="30" fill="#ff8a1f"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 30a14 14 0 0 1 24-9"/><path d="M42 14v8h-8"/><path d="M46 34a14 14 0 0 1-24 9"/><path d="M22 50v-8h8"/><path d="M26 32l5 5 8-9"/></g></svg><div><b>Restrições de obras</b><span> · Fluxo de tratamento e devolutivas</span></div><span class="sp"></span><span><span class="dot"></span>Sistema online</span></div>
 
 
 <div class="wrap">
 <section class="hero">
  <div class="bird"><svg id="ahub" viewBox="0 0 640 560" role="img" aria-label="Ciclo de tratamento de restrições"></svg></div>
- <div class="sub">Gestão de restrições de obras</div>
- <div class="leste">EXECUTIVA DE OBRAS</div>
+ <div class="sub">Restrições de obras · Fluxo de tratamento e devolutivas</div>
+ <div class="leste">GERÊNCIA DE OBRAS E MANUTENÇÃO</div>
 </section>
 
 <div class="cardw"><div class="card">${f}</div></div>
