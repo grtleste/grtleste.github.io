@@ -370,6 +370,7 @@ body.auth #authv{display:block;min-height:100vh;grid-template-columns:none}
 .arc .bar{height:6px;border-radius:3px;background:var(--line);margin:8px 0}.arc .bar i{display:block;height:6px;border-radius:3px}.arc .s{font-size:12px;color:var(--mut)}
 .decp{margin-top:14px;border-color:var(--warn)}
 .areasel{display:flex;align-items:center;gap:8px;background:#12131e;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 12px;margin-left:10px}.areasel span{font-size:12px;color:var(--mut)}.areasel select{background:var(--card);color:var(--ink);border:0;border-radius:8px;min-height:34px;padding:0 10px;font-weight:600}
+.tabsa{margin-top:6px;align-items:center;gap:4px}.tabsa .note{margin-right:6px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
@@ -897,7 +898,7 @@ function vLista(){const k=S.wk,f=S.filt;const tk=qToks(f.q),multi=tk.length>1,NS
  <label class="f"><span>Área responsável</span><select data-filt="area">${opt(['',...AREAS.map(a=>a[0])],f.area||'')}</select></label><label class="f"><span>Parceira</span><select data-filt="parc">${opt(['','DPL','ULTRA'],f.parc)}</select></label>
  </div>${multi?(()=>{const fd=new Set(rs.map(r=>nn(r.nota))),miss=[...NS].filter(x=>!fd.has(x));return`<div class="mq"><b>${NS.size} notas coladas</b><span>· ${fd.size} encontradas na ${wn(k)}</span>${miss.length?`<span class="miss">· ${miss.length} não encontradas: ${esc(miss.slice(0,15).join(', '))}${miss.length>15?'…':''}</span>`:''}<span class="sp"></span><button class="sm" data-a="qClear">Limpar busca</button></div>`})():''}`;
  const all=baseRs(),cnt=st=>all.filter(r=>status(r)[0]===st).length;
- h=h.replace('<!--TABS-->',`<div class="tabsx">${[['','Todas',''],['Aguardando devolutiva','Aguardando','var(--mut)'],['Resolvida','Resolvidas','var(--ok)'],['Resolvida parcial','Parciais','var(--warn)'],['Devolvida à parceira','Devolvidas à parceira','#7F77DD'],['Não resolvida','Removidas / não resolvidas','var(--bad)']].map(([v,l,c])=>`<button data-tab="${v}" class="${f.st===v?'on':''}">${c?`<i style="background:${c}"></i>`:''}${l} <small>${v?cnt(v):all.length}</small></button>`).join('')}</div>`);
+ h=h.replace('<!--TABS-->',`<div class="tabsx">${[['','Todas',''],['Aguardando devolutiva','Aguardando','var(--mut)'],['Resolvida','Resolvidas','var(--ok)'],['Resolvida parcial','Parciais','var(--warn)'],['Devolvida à parceira','Devolvidas à parceira','#7F77DD'],['Não resolvida','Removidas / não resolvidas','var(--bad)']].map(([v,l,c])=>`<button data-tab="${v}" class="${f.st===v?'on':''}">${c?`<i style="background:${c}"></i>`:''}${l} <small>${v?cnt(v):all.length}</small></button>`).join('')}</div>`+(S.role==='parceira'?'':`<div class="tabsx tabsa"><span class="note">Responsável:</span>${[['','Todas',''],...AREAS.map(a=>[a[0],a[0],a[2]])].map(([v,l,c])=>{const n=v?all.filter(r=>r.tipo&&areaDe(r)===v&&(!f.st||status(r)[0]===f.st)).length:all.filter(r=>!f.st||status(r)[0]===f.st).length;return v&&!n?'':`<button data-atab="${v}" class="${(f.area||'')===v?'on':''}">${c?`<i style="background:${c}"></i>`:''}${l} <small>${n}</small></button>`}).join('')}</div>`));
  for(const id of [...S.sel])if(!rs.some(r=>r.id===id))S.sel.delete(id);
  if(S.sel.size&&canTreat()){const nowL=iso(new Date(),true);h+=`<div class="zonebar bulk"><div class="row"><b>${S.sel.size} selecionada${S.sel.size>1?'s':''}</b><span class="note">Mover de etapa em massa</span><span class="sp"></span><button class="sm" data-a="bClear">Limpar seleção</button></div>
   <div class="bgrid"><label class="f"><span>Mover para</span><select id="bEt">${opt(['','Resolvida','Resolvida parcial','Devolvida à parceira','Removida / não resolvida','Aguardando devolutiva'],'')}</select></label>
@@ -1394,7 +1395,7 @@ view.addEventListener('click',e=>{const t0=e.target;if(t0.closest('[data-cfeclr]
  const pdl=t0.closest('[data-pdel]');if(pdl&&!canPed())return deny();if(pdl){if(pdl.dataset.ok){remove('pedidos',pdl.dataset.pdel);toast('Pedido excluído')}else{pdl.dataset.ok=1;pdl.textContent='Confirmar'}return}
  const kc=t0.closest('[data-card]');if(kc){S.edit=structuredClone(S.R[kc.dataset.card]);location.hash='restricoes';scrollTo({top:0});return}
  const er=t0.closest('tr[data-emp],.rw[data-emp],a[data-emp]');if(er&&S.role!=='parceira'){S.emp=er.dataset.emp;render();return}
- const tb=t0.closest('[data-tab]');if(tb){S.filt.st=tb.dataset.tab;render();return}
+ const tb=t0.closest('[data-tab]');if(tb){S.filt.st=tb.dataset.tab;render();return}const ta=t0.closest('[data-atab]');if(ta){S.filt.area=ta.dataset.atab;render();return}
  const b=e.target.closest('[data-a],[data-edit],[data-go],[data-delit],[data-copy]');if(!b)return;
  if(b.dataset.go){location.hash=b.dataset.go;return}
  if(b.dataset.edit){S.edit=structuredClone(S.R[b.dataset.edit]);render();scrollTo({top:0});return}
