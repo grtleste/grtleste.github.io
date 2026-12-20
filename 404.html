@@ -387,16 +387,16 @@ input::placeholder,textarea::placeholder{color:#5d6577;opacity:1;font-style:ital
     <a href="#restricoes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>Todas as restrições<span class="c" id="cntR"></span></a>
     <a href="#envios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Materiais e envios</a>
     <a href="#aprovacoes" id="navAp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Aprovações pendentes<span class="bd" id="cntAp"></span></a>
-    
     <div class="ns" data-input>Solicitações</div>
     <button data-s="new" data-input><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova restrição</button>
     <button data-s="imp" data-input><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Importação em lote</button>
     <button data-s="modelo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>Planilha da parceira</button>
     <div class="ns">Gestão</div>
     <a href="#robo" id="navRb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1"/></svg>Robô de liberação</a>
-    <a href="#licenca" id="navLic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l8-8"/></svg>Licenciamento ambiental</a>
+    
     <a href="#sap" id="navSap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h5M15 15l2 2 3-3"/></svg>Ajuste de Lote/Depósito<span class="bd" id="cntSap"></span></a>
     <a href="#carteira"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Carteira de obras</a>
+    <a href="#licenca" id="navLic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l8-8"/></svg>Licenciamento ambiental</a>
     <a href="#emails" id="navEm"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>E-mails<span class="bd" id="cntEm"></span></a>
     <a href="#historico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Histórico semanal</a>
     <a href="#usuarios" id="navU"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>Usuários<span class="bd" id="cntU"></span></a>
@@ -1141,7 +1141,7 @@ function cartSync(auto){if(!rbOn()){if(!auto)toast('Precisa do robô instalado n
 const LIC_REGRA=st=>{const s=String(st||'').trim().toLowerCase();if(/^licenciada/.test(s)||/sem restri/.test(s)||/obra executada/.test(s))return['Sim','Manter programação'];if(/^obra cancelada/.test(s))return['Não','Remover programação'];return null};
 const licVerOk=()=>rbOn()&&String((S.rbExt||{}).v||'')>='2.4.0';
 async function licCargas(){if(!SB)return;const {data,error}=await SB.from('licenciamento_cargas').select('*').order('id',{ascending:false}).limit(40);if(error){S.LC=[];S.licErr=error.message}else S.LC=data||[];S._tlIds=(S.LC||[]).map(c=>c.por).filter(Boolean);await resolveNames();if(S.view==='licenca')render()}
-async function licLinhas(cid){const out=[];for(let a=0;a<200000;a+=1000){const {data,error}=await SB.from('licenciamento').select('nota,status,pep').eq('carga_id',cid).order('id').range(a,a+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}return out}
+async function licLinhas(cid,full){const out=[];for(let a=0;a<200000;a+=1000){const {data,error}=await SB.from('licenciamento').select(full?'nota,status,pep,dados':'nota,status,pep').eq('carga_id',cid).order('id').range(a,a+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}return out}
 async function licMapa(){if(S.LM&&S.LM.id===(S.LC&&S.LC[0]&&S.LC[0].id))return S.LM;const c=S.LC&&S.LC[0];if(!c)return null;const L=await licLinhas(c.id);const m=new Map();for(const x of L)for(const n of String(x.nota||'').split(/[\/;,\s]+/)){const k=nn(n.replace(/\D/g,''));if(k&&!m.has(k))m.set(k,x)}S.LM={id:c.id,em:c.em,m};return S.LM}
 function licBusca(r,LM){const n=nn(String(r.nota||'').replace(/\D/g,''));if(!n||!LM)return null;let x=LM.m.get(n);if(x)return{...x,via:''};
  if(S.CT&&S.CT.rep){for(const [orig,rp] of S.CT.rep){if(nn(rp)===n){const y=LM.m.get(nn(orig));if(y)return{...y,via:orig};break}}}return null}
@@ -1158,10 +1158,14 @@ async function licRecebe(m){S.licBusy=false;if(!m.ok){toast('Base não atualizad
  const L=(m.linhas||[]).filter(x=>x.nota);if(!L.length){toast('O BI não devolveu nenhuma obra da Leste');render();return}
  const ps={};L.forEach(x=>ps[x.status||'(vazio)']=(ps[x.status||'(vazio)']||0)+1);
  try{const {data:c,error:e1}=await SB.from('licenciamento_cargas').insert({n:L.length,por_status:ps}).select().single();if(e1)throw e1;
-  for(let a=0;a<L.length;a+=1000){const {error}=await SB.from('licenciamento').insert(L.slice(a,a+1000).map(x=>({carga_id:c.id,nota:x.nota,status:x.status,pep:x.pep})));if(error)throw error}
+  for(let a=0;a<L.length;a+=1000){const {error}=await SB.from('licenciamento').insert(L.slice(a,a+1000).map(x=>({carga_id:c.id,nota:x.nota,status:x.status,pep:x.pep,dados:x.dados||null})));if(error)throw error}
   S.LM=null;await licCargas();const LM=await licMapa();const t=licAplica(LM);toast(`Base atualizada: ${L.length} obras · ${t.res} resolvida(s) · ${t.nao} não resolvida(s) · ${t.tat} para o Tático de projetos`);S.licUlt=t}
  catch(e){toast('Erro ao salvar a base: '+(e.message||e))}render()}
-async function licXls(cid){const c=(S.LC||[]).find(x=>x.id===cid);toast('Preparando o Excel…');const L=await licLinhas(cid);baixar('licenciamento_'+new Date(c.em).toISOString().slice(0,16).replace(/[:T]/g,'-')+'.xlsx',xlsxBlob([{name:'Licenciamento',head:['Nota','Status (BI)','PEP'],rows:L.map(x=>[x.nota,x.status,x.pep]),w:[24,34,26]}]))}
+async function licXls(cid){const c=(S.LC||[]).find(x=>x.id===cid);toast('Preparando o Excel…');const L=await licLinhas(cid,true);
+ const cols=[];for(const x of L)for(const k of Object.keys(x.dados||{}))if(!cols.includes(k))cols.push(k);
+ const fmt=(k,v)=>{if(typeof v==='number'&&v>1e11&&/DATA|VENC|PREVIS/i.test(k)){const d=new Date(v);return isNaN(d)?v:d.toLocaleDateString('pt-BR')}return v};
+ const head=cols.length?cols:['NOTA','STATUS CARTEIRA - DOMINGOS','PEP'];const rows=cols.length?L.map(x=>cols.map(k=>fmt(k,(x.dados||{})[k]??''))):L.map(x=>[x.nota,x.status,x.pep]);
+ baixar('licenciamento_'+new Date(c.em).toISOString().slice(0,16).replace(/[:T]/g,'-')+'.xlsx',xlsxBlob([{name:'Licenciamento',head,rows,w:head.map(h=>Math.min(40,Math.max(10,h.length+4)))}]))}
 function vLic(){if(S.LC===undefined){S.LC=null;licCargas()}const ok=licVerOk(),c0=(S.LC||[])[0];
  const rs=Object.values(S.R).filter(r=>r.tipo==='ambiental'&&!final(r));
  let h=`<div class="card rbh"><div class="ey">Licenciamento ambiental · BI da Gerência Tática</div><h2 style="margin:4px 0 6px">Base de licenciamento e devolutiva automática</h2>
@@ -1178,7 +1182,7 @@ async function cartRecebe(m){S.ctBusy=false;if(!m.ok){toast(m.err==='login'?'Ent
 
 /* ===== robô de liberação ===== */
 const RB_RES={liberada:['Liberada pelo robô','p-ok'],ja_liberada:['Já liberada no SGO','p-ok'],devolvida:['Devolvida à parceira','p-dvp'],tatico:['Manual · tático','p-man'],manual:['Manual · tático','p-man'],cancelada:['Obra cancelada','p-bad'],nao_encontrada:['Não encontrada no SGO','p-bad'],erro:['Erro · ver detalhe','p-bad'],pronta:['Pronta para liberar','p-info'],pronta_parc:['Parceira não assinou a AEO','p-dvp'],pulada:['Já tratada','p-n']};
-const RB_ZIP='grt-robo.zip?v=2.4.0';
+const RB_ZIP='grt-robo.zip?v=2.4.1';
 const rbJobs=k=>Object.values(S.RB).filter(j=>j&&j.tipo==='job'&&(perOn()?perWeeks():[k]).includes(j.wk)).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
 const rbOn=()=>!!(S.rbExt&&Date.now()-S.rbExt.at<40e3);
 const rbPost=(cmd,o={})=>window.postMessage({grtRoboCmd:cmd,...o},location.origin);
