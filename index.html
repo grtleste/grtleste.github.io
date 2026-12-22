@@ -1183,7 +1183,7 @@ async function cartRecebe(m){S.ctBusy=false;if(!m.ok){toast(m.err==='login'?'Ent
 
 /* ===== robô de liberação ===== */
 const RB_RES={liberada:['Liberada pelo robô','p-ok'],ja_liberada:['Já liberada no SGO','p-ok'],devolvida:['Devolvida à parceira','p-dvp'],tatico:['Manual · tático','p-man'],manual:['Manual · tático','p-man'],cancelada:['Obra cancelada','p-bad'],nao_encontrada:['Não encontrada no SGO','p-bad'],erro:['Erro · ver detalhe','p-bad'],pronta:['Pronta para liberar','p-info'],pronta_parc:['Parceira não assinou a AEO','p-dvp'],pulada:['Já tratada','p-n']};
-const RB_ZIP='grt-robo.zip?v=2.5.1';
+const RB_ZIP='grt-robo.zip?v=2.5.3';
 const rbJobs=k=>Object.values(S.RB).filter(j=>j&&j.tipo==='job'&&(perOn()?perWeeks():[k]).includes(j.wk)).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
 const rbOn=()=>!!(S.rbExt&&Date.now()-S.rbExt.at<40e3);
 const rbPost=(cmd,o={})=>window.postMessage({grtRoboCmd:cmd,...o},location.origin);
@@ -1241,7 +1241,7 @@ function sapModelo(){baixar('modelo_ajuste_sap.xlsx',xlsxBlob([{name:'Ajuste SAP
 async function sapFile(f){try{const wb=await readXlsx(await f.arrayBuffer());let aoa=null,hi=-1;for(const n of wb.SheetNames){const a=wb.Sheets[n];const h=a.findIndex(r=>r.some(c=>SAPA[nz(c)]==='diagrama')&&r.some(c=>SAPA[nz(c)]==='codigo'));if(h>=0){aoa=a;hi=h;break}}
   if(!aoa){toast('Não achei as colunas Diagrama de rede e Código material na planilha');return}
   const map=aoa[hi].map(h=>SAPA[nz(h)]||'');const it=[];aoa.slice(hi+1).forEach((row,i)=>{const o={};map.forEach((k,j)=>{if(k&&o[k]===undefined)o[k]=String(row[j]??'').trim()});if(!o.diagrama&&!o.codigo)return;
-   const x={key:'p'+Date.now().toString(36)+'_'+i,diagrama:String(o.diagrama||'').replace(/\D/g,''),codigo:String(o.codigo||'').replace(/\D/g,''),centro:String(o.centro||'').toUpperCase(),deposito:String(o.deposito||'').toUpperCase(),lote:String(o.lote||'').toUpperCase(),qtd:String(o.qtd||'').trim(),recebedor:String(o.recebedor||'').toUpperCase(),ponto:String(o.ponto||'').toUpperCase(),nota:nn(o.nota||''),pep:String(o.pep||'').trim(),descricao:String(o.descricao||'').trim()};{const fi=S.CT&&S.CT.inf&&S.CT.inf.get(x.nota);if(fi){if(!x.pep)x.pep=fi.pep;if(!x.descricao)x.descricao=fi.desc}}
+   const x={key:'p'+Date.now().toString(36)+'_'+i,diagrama:String(o.diagrama||'').replace(/\D/g,''),codigo:String(o.codigo||'').replace(/\D/g,''),centro:String(o.centro||'').toUpperCase(),deposito:String(o.deposito||'').toUpperCase(),lote:String(o.lote||'').toUpperCase(),qtd:(q=>/^-?\d+\.\d{4,}$/.test(q)?String(Math.round(parseFloat(q)*1000)/1000):q)(String(o.qtd||'').trim()),recebedor:String(o.recebedor||'').toUpperCase(),ponto:String(o.ponto||'').toUpperCase(),nota:nn(o.nota||''),pep:String(o.pep||'').trim(),descricao:String(o.descricao||'').trim()};{const fi=S.CT&&S.CT.inf&&S.CT.inf.get(x.nota);if(fi){if(!x.pep)x.pep=fi.pep;if(!x.descricao)x.descricao=fi.desc}}
    const ins=sapSrcEf()==='ins';const r=!ins&&x.nota&&Object.values(S.R).find(z=>nn(z.nota)===x.nota&&T(z.tipo).d==='reserva'&&!final(z));if(r)x.rid=r.id;it.push(x)});
   if(sapSrcEf()==='ins'){S.insIt=it;S.sapConf=null;render();toast(it.length+' linha'+(it.length===1?'':'s')+' para inserir · '+f.name);return}
   S.sapIt=it;S.sapSrc='plan';S.sapConf=null;render();toast(it.length+' linha'+(it.length===1?'':'s')+' lida'+(it.length===1?'':'s')+' de '+f.name)}catch(e){toast('Não consegui ler a planilha')}}
