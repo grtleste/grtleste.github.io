@@ -1186,7 +1186,7 @@ async function cartRecebe(m){S.ctBusy=false;if(!m.ok){toast(m.err==='login'?'Ent
 
 /* ===== robô de liberação ===== */
 const RB_RES={liberada:['Liberada pelo robô','p-ok'],ja_liberada:['Já liberada no SGO','p-ok'],devolvida:['Devolvida à parceira','p-dvp'],tatico:['Manual · tático','p-man'],manual:['Manual · tático','p-man'],cancelada:['Obra cancelada','p-bad'],nao_encontrada:['Não encontrada no SGO','p-bad'],erro:['Erro · ver detalhe','p-bad'],pronta:['Pronta para liberar','p-info'],pronta_parc:['Parceira não assinou a AEO','p-dvp'],pulada:['Já tratada','p-n']};
-const RB_ZIP='grt-robo.zip?v=2.6.9';
+const RB_ZIP='grt-robo.zip?v=2.7.0';
 const rbJobs=k=>Object.values(S.RB).filter(j=>j&&j.tipo==='job'&&(perOn()?perWeeks():[k]).includes(j.wk)).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
 const rbOn=()=>!!(S.rbExt&&Date.now()-S.rbExt.at<40e3);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='rEmp'){const v=e.target.value,q=x=>document.getElementById(x);if(q('lbParc'))q('lbParc').hidden=v==='Equatorial';if(q('lbPerf'))q('lbPerf').hidden=v==='Parceira';if(q('lbParcInfo'))q('lbParcInfo').hidden=v!=='Parceira'}});
@@ -1585,7 +1585,7 @@ view.addEventListener('click',e=>{const t0=e.target;if(t0.closest('[data-cfeclr]
  if(a==='rbGo'){const cf=S.rbConf;if(!cf)return;const it=rbItens(cf.src,S.wk);if(!it.length){S.rbConf=null;render();return}if(!rbOn()){toast('Robô não encontrado neste computador');return}
   const id='job_'+Date.now().toString(36);const d={id,tipo:'job',wk:S.wk,by:S.me,em:new Date().toISOString(),status:'aguardando',dry:cf.dry,src:cf.src,emp:S.emp||'',itens:it,res:{}};
   S.RB[id]=d;S.rbConf=null;write('robo',id,d);rbPost('run',{job:{id,dry:cf.dry,itens:it.map(x=>({key:x.key,nota:x.nota}))}});render();toast((cf.dry?'Simulação':'Liberação')+' enviada ao robô: '+it.length+' nota'+(it.length===1?'':'s'));return}
- if(a==='rbCancel'){rbPost('stop');const j=S.RB[b.dataset.id];if(j){const d={...j,status:'cancelado',fim:new Date().toISOString()};S.RB[j.id]=d;write('robo',j.id,d);render();toast('Execução parada')}return}
+ if(a==='rbCancel'){rbPost('stop',{jobId:b.dataset.id});const j=S.RB[b.dataset.id];if(j){const d={...j,status:'cancelado',fim:new Date().toISOString()};S.RB[j.id]=d;write('robo',j.id,d);render();toast('Execução parada')}return}
  if(a==='ctSync'){cartSync(false);return}
  if(a==='ctHist'){S.CH=null;cartHist();render();return}
  if(a==='rbHide'){const j=S.RB[b.dataset.id];if(j){const d={...j,oculto:!j.oculto};S.RB[j.id]=d;write('robo',j.id,d);render()}return}
