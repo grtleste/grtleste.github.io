@@ -605,7 +605,7 @@ const canTreat=()=>['eu','tecnico','trestricao'].includes(S.role);
 // quem muda status/devolutiva e responsável: gestor e técnico de restrição (todas) ou o responsável atual da restrição
 const ROLE_AREA={tecnico:'Regional',logistica:'Logística',parceira:'Parceira',tatico:'Tático',preop:'Pré-operação'};
 const meuParc=()=>(S.prof[S.me]||{}).parc||S.emp||'';
-const canStatus=r=>{if(!r)return false;if(['eu','trestricao'].includes(S.role))return true;const a=ROLE_AREA[S.role];if(!a||!r.tipo||areaDe(r)!==a)return false;return S.role!=='parceira'||r.parc===meuParc()};const isEu=()=>S.role==='eu';const canInput=()=>['eu','tecnico','parceira'].includes(S.role);const canPed=()=>['eu','logistica'].includes(S.role);const canCart=()=>['eu','tecnico','logistica','parceira'].includes(S.role);
+const canStatus=r=>{if(!r)return false;if(['eu','trestricao'].includes(S.role))return true;const a=ROLE_AREA[S.role];if(!a||!r.tipo||areaDe(r)!==a)return false;return S.role!=='parceira'||r.parc===meuParc()};const isEu=()=>S.role==='eu';const canInput=()=>['eu','tecnico','trestricao','parceira'].includes(S.role);const canPed=()=>['eu','logistica'].includes(S.role);const canCart=()=>['eu','tecnico','trestricao','logistica','parceira'].includes(S.role);
 const DEVF=['dfRes','dfData','dfObs','acao','d1Res','d1Data','d1Obs','cicloDev','licStatus','urg','envDist'];
 const ik=(d,it,i)=>d==='reserva'?'r:'+[it.codigo,it.deposito,it.reserva].join('|'):d==='estoque'?'e:'+[it.codigo,it.deposito].join('|'):d==='si'?'s:'+it.si:'i:'+i;
 const ikS=k=>safeSeg(k).slice(0,120)||'x';
@@ -1186,7 +1186,7 @@ async function cartRecebe(m){S.ctBusy=false;if(!m.ok){toast(m.err==='login'?'Ent
 
 /* ===== robô de liberação ===== */
 const RB_RES={liberada:['Liberada pelo robô','p-ok'],ja_liberada:['Já liberada no SGO','p-ok'],devolvida:['Devolvida à parceira','p-dvp'],tatico:['Manual · tático','p-man'],manual:['Manual · tático','p-man'],cancelada:['Obra cancelada','p-bad'],nao_encontrada:['Não encontrada no SGO','p-bad'],erro:['Erro · ver detalhe','p-bad'],pronta:['Pronta para liberar','p-info'],pronta_parc:['Parceira não assinou a AEO','p-dvp'],pulada:['Já tratada','p-n']};
-const RB_ZIP='grt-robo.zip?v=2.6.7';
+const RB_ZIP='grt-robo.zip?v=2.6.8';
 const rbJobs=k=>Object.values(S.RB).filter(j=>j&&j.tipo==='job'&&(perOn()?perWeeks():[k]).includes(j.wk)).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
 const rbOn=()=>!!(S.rbExt&&Date.now()-S.rbExt.at<40e3);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='rEmp'){const v=e.target.value,q=x=>document.getElementById(x);if(q('lbParc'))q('lbParc').hidden=v==='Equatorial';if(q('lbPerf'))q('lbPerf').hidden=v==='Parceira';if(q('lbParcInfo'))q('lbParcInfo').hidden=v!=='Parceira'}});
@@ -1389,7 +1389,7 @@ function distRes(k,z){const r=z.o.r,nx=shift(k,1),e=r.envDist&&r.envDist.wk===k?
  const fim=distFechado(k),pre=fim?'':'Vai ficar ',pr=distPrev(k,r)==='prox';
  if(z.st==='parcial')return[pre+(pr?'Parcial · parceira decide manter ou retirar':'Parcial · entra na restrição da '+wn(nx)),'p-warn'];
  return[pre+(pr?'Não resolvida · sugestão: retirar':'Não resolvida · entra na restrição da '+wn(nx)),'p-bad']}
-function distBox(k){if(!['eu','tecnico','logistica','consulta'].includes(S.role))return'';const {D,ok,fora,R}=distGrupos(k);if(!D.out.length)return'';const fim=distFechado(k),nx=shift(k,1);
+function distBox(k){if(!['eu','tecnico','trestricao','logistica','consulta'].includes(S.role))return'';const {D,ok,fora,R}=distGrupos(k);if(!D.out.length)return'';const fim=distFechado(k),nx=shift(k,1);
  if(S.view==='semana')return`<div class="mq ${fora.length?'dwarn':''}" style="margin:0 0 12px"><b>Material por obra · ${wn(k)}</b><span>${ok.length} 100% atendidas · ${fora.length} com falta de material${R.length?' · '+R.length+' materiais faltando':''}</span><span class="sp"></span><button class="sm" data-dd="go">Ver detalhes</button></div>`;
  const res=z=>{const [t,c]=distRes(k,z);return`<span class="pill ${c}" style="white-space:normal">${esc(t)}</span>`};
  const ch=z=>z.res.map(y=>{const cl=y.falta>1e-9?(y.rec>0?'pa':'no'):'ok';return`<span class="dm ${cl}" title="${esc(matNome(D,y.l.codigo))}">${esc(y.l.codigo)} ${fmt(y.rec)}/${fmt(y.l.need)}</span>`}).join('');
@@ -1422,7 +1422,7 @@ view.addEventListener('click',async e=>{const b=e.target.closest('[data-em]');if
 },true);
 /* obras parciais que precisam voltar na restrição desta semana */
 function relList(k){const tem=new Set(Object.values(S.R).map(r=>r.origem).filter(Boolean));return Object.values(S.R).filter(r=>r.envDist&&r.envDist.volta===k&&!tem.has(r.id)&&(!S.emp||r.parc===S.emp))}
-function relAviso(k){if(!['eu','tecnico','consulta','parceira'].includes(S.role))return'';const L=relList(k);if(!L.length)return'';
+function relAviso(k){if(!['eu','tecnico','trestricao','consulta','parceira'].includes(S.role))return'';const L=relList(k);if(!L.length)return'';
  return`<div class="mq dwarn" style="margin:0 0 12px"><b>${L.length} obra${L.length>1?'s':''} com falta de material precisa${L.length>1?'m':''} entrar na restrição da ${wn(k)}</b><span>${L.slice(0,12).map(r=>esc(r.nota)).join(', ')}${L.length>12?'…':''}</span><span class="sp"></span>${canTreat()?`<button class="sm pri" data-dd="rel">Relançar na ${wn(k)}</button>`:''}</div>`}
 function relancar(k){const L=relList(k);let n=0;const now=iso(new Date(),true);
  for(const r0 of L){const fl=(r0.envDist.falta||[]);const its=[];const est=r0.tipo==='estoque';for(const f of fl){const it=(r0.itens||[])[f.i];if(!it)continue;const c={...it};delete c.env;if(est)c.nec=String(f.q);else{c.qtd=String(f.q);c.obs='Inserido'}its.push(c)}if(!its.length)continue;
