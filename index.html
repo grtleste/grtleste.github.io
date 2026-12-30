@@ -1365,7 +1365,7 @@ async function cartRecebe(m){S.ctBusy=false;if(!m.ok){toast(m.err==='login'?'Ent
 
 /* ===== robô de liberação ===== */
 const RB_RES={liberada:['Liberada pelo robô','p-ok'],ja_liberada:['Já liberada no SGO','p-ok'],devolvida:['Devolvida à parceira','p-dvp'],tatico:['Manual · tático','p-man'],manual:['Manual · tático','p-man'],cancelada:['Obra cancelada','p-bad'],nao_encontrada:['Não encontrada no SGO','p-bad'],erro:['Erro · ver detalhe','p-bad'],pronta:['Pronta para liberar','p-info'],pronta_parc:['Parceira não assinou a AEO','p-dvp'],pulada:['Já tratada','p-n']};
-const RB_ZIP='grt-robo.zip?v=2.14.1';
+const RB_ZIP='grt-robo.zip?v=2.14.3';
 const itParc=x=>String(x.parc||x.recebedor||(x.rid&&S.R[x.rid]&&S.R[x.rid].parc)||'').toUpperCase();
 // filtro Leste/DPL/ULTRA nas rodadas dos robôs: linha a linha (cópia só para exibir, nunca gravar)
 const jobEmp=j=>{if(!j||!S.emp)return j;const its=(j.itens||[]).filter(x=>itParc(x)===S.emp);if(!its.length)return null;const ks=new Set(its.map(x=>x.key||x.rid));const res={};for(const [k,v] of Object.entries(j.res||{}))if(ks.has(k))res[k]=v;return{...j,itens:its,res,_filtro:true}};
