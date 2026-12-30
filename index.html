@@ -1365,7 +1365,7 @@ async function cartRecebe(m){S.ctBusy=false;if(!m.ok){toast(m.err==='login'?'Ent
 
 /* ===== robô de liberação ===== */
 const RB_RES={liberada:['Liberada pelo robô','p-ok'],ja_liberada:['Já liberada no SGO','p-ok'],devolvida:['Devolvida à parceira','p-dvp'],tatico:['Manual · tático','p-man'],manual:['Manual · tático','p-man'],cancelada:['Obra cancelada','p-bad'],nao_encontrada:['Não encontrada no SGO','p-bad'],erro:['Erro · ver detalhe','p-bad'],pronta:['Pronta para liberar','p-info'],pronta_parc:['Parceira não assinou a AEO','p-dvp'],pulada:['Já tratada','p-n']};
-const RB_ZIP='grt-robo.zip?v=2.18.1';
+const RB_ZIP='grt-robo.zip?v=2.18.2';
 const itParc=x=>String(x.parc||x.recebedor||(x.rid&&S.R[x.rid]&&S.R[x.rid].parc)||'').toUpperCase();
 // filtro Leste/DPL/ULTRA nas rodadas dos robôs: linha a linha (cópia só para exibir, nunca gravar)
 const jobEmp=j=>{if(!j||!S.emp)return j;const its=(j.itens||[]).filter(x=>itParc(x)===S.emp);if(!its.length)return null;const ks=new Set(its.map(x=>x.key||x.rid));const res={};for(const [k,v] of Object.entries(j.res||{}))if(ks.has(k))res[k]=v;return{...j,itens:its,res,_filtro:true}};
@@ -1442,7 +1442,7 @@ const rselBar=id=>{const bar=document.querySelector('.rselbar[data-id="'+CSS.esc
 window.__rselBar=id=>{const ks=(S.rsel||{})[id];const bar=document.querySelector('.rselbar[data-id="'+CSS.escape(id)+'"]');if(bar&&bar.hidden&&ks&&ks.size)rselBar(id)};
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList)return;const card=t.closest('[data-jc]');if(!card)return;const id=card.dataset.jc;S.rsel=S.rsel||{};const ks=S.rsel[id]=S.rsel[id]||new Set();
  if(t.classList.contains('rsel')){t.checked?ks.add(t.dataset.k):ks.delete(t.dataset.k);rselBar(id)}
- else if(t.classList.contains('rselall')){for(const c of card.querySelectorAll('tbody tr')){if(c.hidden||c.classList.contains('cfh'))continue;const x=c.querySelector('.rsel');if(!x)continue;x.checked=t.checked;t.checked?ks.add(x.dataset.k):ks.delete(x.dataset.k)}rselBar(id)}});const sapAbasPerg=()=>{const v=prompt('Quantas telas do SAP abrir? (1, 2, 3 ou 4)','');if(v==null)return 0;const n=Math.round(+v);return n>=1&&n<=4?n:0};const jcBar=()=>`<div class="row" style="margin:0 0 8px;gap:6px"><button class="sm" data-a="jcAll" data-v="1">Abrir todas</button><button class="sm" data-a="jcAll" data-v="0">Fechar todas</button>${isEu()?`<button class="sm" data-a="rbLixoVer">${S.rbLixo?'Sair da lixeira':'Ver lixeira ('+Object.values(S.RB||{}).filter(j=>j&&j.lixo).length+')'}</button>`:''}<span class="note">Clique na seta ou no título para abrir ou fechar cada rodada.</span></div>`;
+ else if(t.classList.contains('rselall')){for(const c of card.querySelectorAll('tbody tr')){if(c.hidden||c.classList.contains('cqh'))continue;const x=c.querySelector('.rsel');if(!x)continue;x.checked=t.checked;t.checked?ks.add(x.dataset.k):ks.delete(x.dataset.k)}rselBar(id)}});const sapAbasPerg=()=>{const v=prompt('Quantas telas do SAP abrir? (1, 2, 3 ou 4)','');if(v==null)return 0;const n=Math.round(+v);return n>=1&&n<=4?n:0};const jcBar=()=>`<div class="row" style="margin:0 0 8px;gap:6px"><button class="sm" data-a="jcAll" data-v="1">Abrir todas</button><button class="sm" data-a="jcAll" data-v="0">Fechar todas</button>${isEu()?`<button class="sm" data-a="rbLixoVer">${S.rbLixo?'Sair da lixeira':'Ver lixeira ('+Object.values(S.RB||{}).filter(j=>j&&j.lixo).length+')'}</button>`:''}<span class="note">Clique na seta ou no título para abrir ou fechar cada rodada.</span></div>`;
 const dnecSap=v=>{if(!v)return'';const n=Number(v);let d=null;if(isFinite(n)&&n>20000&&n<80000)d=new Date(Date.UTC(1899,11,30)+n*864e5);else{let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v);if(m)d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));else{m=/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/.exec(v);if(m)d=new Date(Date.UTC(+m[3],+m[2]-1,+m[1]))}}if(!d||isNaN(d))return'';return String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+'.'+d.getUTCFullYear()};
 // rodadas separadas: as das restrições (pela semana das restrições) e as de planilha avulsa (pela data da rodada)
 const jobRest=j=>/rest/.test(j.src||'')||(j.itens||[]).some(x=>x.rid);
@@ -1793,7 +1793,7 @@ view.addEventListener('click',e=>{const t0=e.target;if(t0.closest('[data-cfeclr]
  if(a==='rzErr'){const j=jobEmp(S.RB[b.dataset.id]);if(j)resumoErros(j);return}
  if(a==='sapRefaz'){if(!S.RB[b.dataset.id]||S.RB[b.dataset.id].modo!=='inserir'){const n=sapAbasPerg();if(!n){toast('Escolha de 1 a 4 telas');return}S.sapAbas=n;}const j=jobEmp(S.RB[b.dataset.id]);if(!j)return;const rs=j.res||{};const okDepois=x=>sapFeitoOutra(j,x);let fora=0;const forc=S.refazSel&&S.refazSel.id===j.id?S.refazSel.ks:null;S.refazSel=null;let L=forc?(j.itens||[]).filter(x=>forc.has(x.key)).map(x=>({...x})):(j.itens||[]).filter(x=>{if(SAP_OK((rs[x.key]||{}).r))return false;const r=x.rid&&S.R[x.rid];if((r&&!pendEq(r))||okDepois(x)){fora++;return false}return true}).map(x=>({...x}));
  /* só o que está no FILTRO (busca + filtro das colunas): o que não faz sentido rodar de novo fica de fora — pedido do Thiago, 30/12 */
- let filtrado=false;if(!forc){const card=document.querySelector('[data-jc="'+CSS.escape(j.id)+'"]');if(card){const trs=[...card.querySelectorAll('tbody tr[data-k]')];const vis=trs.filter(t=>!t.hidden&&!t.classList.contains('cfh'));if(trs.length&&vis.length<trs.length){filtrado=true;const vk=new Set(vis.map(t=>t.dataset.k));L=L.filter(x=>vk.has(x.key))}}}
+ let filtrado=false;if(!forc){const card=document.querySelector('[data-jc="'+CSS.escape(j.id)+'"]');if(card){const trs=[...card.querySelectorAll('tbody tr[data-k]')];const vis=trs.filter(t=>!t.hidden&&!t.classList.contains('cqh'));if(trs.length&&vis.length<trs.length){filtrado=true;const vk=new Set(vis.map(t=>t.dataset.k));L=L.filter(x=>vk.has(x.key))}}}
  if(filtrado&&!L.length){toast('Nenhuma linha que falta dentro do filtro');return}
  if(L.length&&!confirm('Refazer '+L.length+' linha(s)'+(forc?' — SÓ as MARCADAS':filtrado?' — SÓ as que estão no filtro':'')+'?\n\n'+[...new Set(L.map(x=>x.diagrama))].slice(0,15).join(', ')+([...new Set(L.map(x=>x.diagrama))].length>15?' …':'')))return;
  if(!L.length){toast(fora?'Nada a refazer: '+fora+' já foram resolvidas depois, estão com a parceira ou fechadas':'Nada com erro nesta rodada');return}if(fora)setTimeout(()=>toast(fora+' ficaram de fora: resolvidas depois, com a parceira ou fechadas'),1800);if(!canTreat())return deny();if(!sapExtOk()){toast('Robô não encontrado neste computador');return}const j0=S.RB[j.id],ks=new Set(L.map(x=>x.key)),agora=new Date().toISOString(),modo=j0.modo||'';const d={...j0,by:S.me,status:'aguardando',fim:null,dry:false,proc:{},refeito:(j0.refeito||0)+1,hist:[...(j0.hist||[]).slice(-30),{em:agora,by:S.me,res:Object.fromEntries([...ks].filter(k=>(j0.res||{})[k]).map(k=>[k,j0.res[k]]))}],res:Object.fromEntries(Object.entries(j0.res||{}).filter(([k])=>!ks.has(k)))};S.RB[j.id]=d;write('robo',j.id,d);const it=L;rbPost('run',{job:{id:j.id,dry:false,refazer:true,alvo:'sap',...(modo?{modo}:{abas:sapAbasN()}),itens:it.map(x=>({key:x.key,diagrama:x.diagrama,codigo:x.codigo,centro:x.centro,deposito:x.deposito,lote:x.lote,qtd:x.qtd,recebedor:x.recebedor,ponto:x.ponto,dnec:x.dnec||dnecSap(S.sapDnec)||(S.sapDnecModo==='prog'?dnecSap(x.prog):'')||''}))}});{const m=jcMem();m[j.id]=true;jcSalva()}render();toast('Refazendo '+L.length+' linha'+(L.length===1?'':'s')+' na mesma rodada');return}
@@ -2038,18 +2038,18 @@ $('#side').addEventListener('click',async e=>{const b=e.target.closest('[data-s]
 </script>
 
 <style>
-.cfb{all:unset;cursor:pointer;margin-left:4px;font-size:10px;opacity:.55;padding:0 3px;border-radius:4px}
-.cfb:hover,.cfb.on{opacity:1;color:#ff9b3d;background:rgba(255,155,61,.12)}
-tr.cfh{display:none!important}
-.cfpop{position:fixed;z-index:9999;background:#1b1d26;border:1px solid #3a3d4a;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:10px;width:280px;max-height:420px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:#e8e8ee}
-.cfpop input[type=search]{background:#12131a;border:1px solid #3a3d4a;border-radius:6px;color:inherit;padding:6px 8px}
-.cfpop .cfl{overflow:auto;max-height:260px;display:flex;flex-direction:column;gap:2px}
-.cfpop label{display:flex;gap:6px;align-items:flex-start;cursor:pointer;padding:2px 4px;border-radius:4px}
-.cfpop label:hover{background:rgba(255,255,255,.05)}
-.cfpop label span.n{margin-left:auto;opacity:.5}
-.cfpop .cfr{display:flex;gap:6px;justify-content:flex-end}
-.cfpop button{background:#2a2d3a;border:1px solid #3a3d4a;color:inherit;border-radius:6px;padding:5px 10px;cursor:pointer}
-.cfpop button.pri{background:#ff7a1a;border-color:#ff7a1a;color:#111;font-weight:600}
+.cqb{all:unset;cursor:pointer;margin-left:4px;font-size:10px;opacity:.55;padding:0 3px;border-radius:4px}
+.cqb:hover,.cqb.on{opacity:1;color:#ff9b3d;background:rgba(255,155,61,.12)}
+tr.cqh{display:none!important}
+.cqpop{position:fixed;z-index:9999;background:#1b1d26;border:1px solid #3a3d4a;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:10px;width:280px;max-height:420px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:#e8e8ee}
+.cqpop input[type=search]{background:#12131a;border:1px solid #3a3d4a;border-radius:6px;color:inherit;padding:6px 8px}
+.cqpop .cql{overflow:auto;max-height:260px;display:flex;flex-direction:column;gap:2px}
+.cqpop label{display:flex;gap:6px;align-items:flex-start;cursor:pointer;padding:2px 4px;border-radius:4px}
+.cqpop label:hover{background:rgba(255,255,255,.05)}
+.cqpop label span.n{margin-left:auto;opacity:.5}
+.cqpop .cqr{display:flex;gap:6px;justify-content:flex-end}
+.cqpop button{background:#2a2d3a;border:1px solid #3a3d4a;color:inherit;border-radius:6px;padding:5px 10px;cursor:pointer}
+.cqpop button.pri{background:#ff7a1a;border-color:#ff7a1a;color:#111;font-weight:600}
 </style>
 <script>
 /* FILTRO EM CADA COLUNA (como no Excel), com seleção de vários valores — pedido do Thiago, 30/12 */
@@ -2057,24 +2057,24 @@ tr.cfh{display:none!important}
 const chave=t=>{const c=t.closest('[data-jc]');return c?c.dataset.jc:'t'};
 const txt=td=>(td?td.innerText:'').replace(/\s+/g,' ').trim()||'(vazio)';
 function aplica(tb){const F=CF[chave(tb)]||{};const cols=Object.keys(F).filter(k=>F[k]&&F[k].size);
- for(const tr of tb.querySelectorAll('tbody tr')){let ok=true;for(const k of cols){if(!F[k].has(txt(tr.children[+k]))){ok=false;break}}tr.classList.toggle('cfh',!ok)}
- tb.querySelectorAll('thead th').forEach((th,i)=>{const b=th.querySelector('.cfb');if(b)b.classList.toggle('on',!!(F[i]&&F[i].size))});
- const card=tb.closest('.card'),res=card&&card.querySelector('.jcres');if(res&&cols.length){const v=[...tb.querySelectorAll('tbody tr')].filter(tr=>!tr.hidden&&!tr.classList.contains('cfh')).length;res.dataset.cf=1;res.textContent=v+' linha(s) com o filtro das colunas'}}
-function prepara(){document.querySelectorAll('.rselbar[hidden]').forEach(b=>window.__rselBar&&window.__rselBar(b.dataset.id));for(const tb of document.querySelectorAll('.jc table, table.stack')){if(tb.dataset.cf)continue;if(!tb.querySelector('tbody tr'))continue;tb.dataset.cf=1;
- tb.querySelectorAll('thead th').forEach((th,i)=>{if(th.querySelector('input'))return;const b=document.createElement('button');b.className='cfb';b.type='button';b.title='Filtrar esta coluna';b.textContent='▾';b.dataset.col=i;th.appendChild(b)});aplica(tb)}}
+ for(const tr of tb.querySelectorAll('tbody tr')){let ok=true;for(const k of cols){if(!F[k].has(txt(tr.children[+k]))){ok=false;break}}tr.classList.toggle('cqh',!ok)}
+ tb.querySelectorAll('thead th').forEach((th,i)=>{const b=th.querySelector('.cqb');if(b)b.classList.toggle('on',!!(F[i]&&F[i].size))});
+ const card=tb.closest('.card'),res=card&&card.querySelector('.jcres');if(res&&cols.length){const v=[...tb.querySelectorAll('tbody tr')].filter(tr=>!tr.hidden&&!tr.classList.contains('cqh')).length;res.dataset.cq=1;res.textContent=v+' linha(s) com o filtro das colunas'}}
+function prepara(){document.querySelectorAll('.rselbar[hidden]').forEach(b=>window.__rselBar&&window.__rselBar(b.dataset.id));for(const tb of document.querySelectorAll('.jc table, table.stack')){if(tb.dataset.cq)continue;if(!tb.querySelector('tbody tr'))continue;tb.dataset.cq=1;
+ tb.querySelectorAll('thead th').forEach((th,i)=>{if(th.querySelector('input'))return;const b=document.createElement('button');b.className='cqb';b.type='button';b.title='Filtrar esta coluna';b.textContent='▾';b.dataset.col=i;th.appendChild(b)});aplica(tb)}}
 let pop=null;const fecha=()=>{if(pop){pop.remove();pop=null}};
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cfb');
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cqb');
  if(!b){if(pop&&!pop.contains(e.target))fecha();return}
  e.preventDefault();e.stopPropagation();fecha();const tb=b.closest('table'),k=chave(tb),col=+b.dataset.col;const F=CF[k]=CF[k]||{};
  const cnt=new Map();for(const tr of tb.querySelectorAll('tbody tr')){const v=txt(tr.children[col]);cnt.set(v,(cnt.get(v)||0)+1)}
  const vals=[...cnt.keys()].sort((a,c)=>a.localeCompare(c,'pt',{numeric:true}));const sel=new Set(F[col]&&F[col].size?F[col]:vals);
- pop=document.createElement('div');pop.className='cfpop';
- pop.innerHTML=`<input type="search" placeholder="Procurar…"><label><input type="checkbox" class="cfall"> <b>Selecionar todos</b></label><div class="cfl"></div><div class="cfr"><button class="cflimpa">Limpar filtro</button><button class="pri cfok">Aplicar</button></div>`;
- const L=pop.querySelector('.cfl');const desenha=q=>{L.innerHTML='';for(const v of vals){if(q&&!v.toLowerCase().includes(q))continue;const l=document.createElement('label');l.innerHTML=`<input type="checkbox"> <span></span><span class="n">${cnt.get(v)}</span>`;const c=l.querySelector('input');c.checked=sel.has(v);c.onchange=()=>{c.checked?sel.add(v):sel.delete(v);all.checked=sel.size===vals.length};l.children[1].textContent=v.length>90?v.slice(0,90)+'…':v;L.appendChild(l)}};
- const all=pop.querySelector('.cfall');all.checked=sel.size===vals.length;all.onchange=()=>{const q=pop.querySelector('input[type=search]').value.toLowerCase();for(const v of vals)if(!q||v.toLowerCase().includes(q)){all.checked?sel.add(v):sel.delete(v)}desenha(q)};
+ pop=document.createElement('div');pop.className='cqpop';
+ pop.innerHTML=`<input type="search" placeholder="Procurar…"><label><input type="checkbox" class="cqall"> <b>Selecionar todos</b></label><div class="cql"></div><div class="cqr"><button class="cqlimpa">Limpar filtro</button><button class="pri cqok">Aplicar</button></div>`;
+ const L=pop.querySelector('.cql');const desenha=q=>{L.innerHTML='';for(const v of vals){if(q&&!v.toLowerCase().includes(q))continue;const l=document.createElement('label');l.innerHTML=`<input type="checkbox"> <span></span><span class="n">${cnt.get(v)}</span>`;const c=l.querySelector('input');c.checked=sel.has(v);c.onchange=()=>{c.checked?sel.add(v):sel.delete(v);all.checked=sel.size===vals.length};l.children[1].textContent=v.length>90?v.slice(0,90)+'…':v;L.appendChild(l)}};
+ const all=pop.querySelector('.cqall');all.checked=sel.size===vals.length;all.onchange=()=>{const q=pop.querySelector('input[type=search]').value.toLowerCase();for(const v of vals)if(!q||v.toLowerCase().includes(q)){all.checked?sel.add(v):sel.delete(v)}desenha(q)};
  pop.querySelector('input[type=search]').oninput=ev=>desenha(ev.target.value.toLowerCase());
- pop.querySelector('.cfok').onclick=()=>{F[col]=sel.size===vals.length?null:new Set(sel);aplica(tb);fecha()};
- pop.querySelector('.cflimpa').onclick=()=>{F[col]=null;aplica(tb);fecha()};
+ pop.querySelector('.cqok').onclick=()=>{F[col]=sel.size===vals.length?null:new Set(sel);aplica(tb);fecha()};
+ pop.querySelector('.cqlimpa').onclick=()=>{F[col]=null;aplica(tb);fecha()};
  desenha('');document.body.appendChild(pop);const r=b.getBoundingClientRect();pop.style.left=Math.min(innerWidth-300,Math.max(8,r.left-120))+'px';pop.style.top=Math.min(innerHeight-440,r.bottom+6)+'px';pop.querySelector('input[type=search]').focus()},true);
 new MutationObserver(()=>{clearTimeout(window.__cft);window.__cft=setTimeout(prepara,120)}).observe(document.documentElement,{childList:true,subtree:true});
 setTimeout(prepara,500);})();
