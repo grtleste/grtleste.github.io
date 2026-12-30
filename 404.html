@@ -1365,7 +1365,7 @@ async function cartRecebe(m){S.ctBusy=false;if(!m.ok){toast(m.err==='login'?'Ent
 
 /* ===== robô de liberação ===== */
 const RB_RES={liberada:['Liberada pelo robô','p-ok'],ja_liberada:['Já liberada no SGO','p-ok'],devolvida:['Devolvida à parceira','p-dvp'],tatico:['Manual · tático','p-man'],manual:['Manual · tático','p-man'],cancelada:['Obra cancelada','p-bad'],nao_encontrada:['Não encontrada no SGO','p-bad'],erro:['Erro · ver detalhe','p-bad'],pronta:['Pronta para liberar','p-info'],pronta_parc:['Parceira não assinou a AEO','p-dvp'],pulada:['Já tratada','p-n']};
-const RB_ZIP='grt-robo.zip?v=2.18.3';
+const RB_ZIP='grt-robo.zip?v=2.18.4';
 const itParc=x=>String(x.parc||x.recebedor||(x.rid&&S.R[x.rid]&&S.R[x.rid].parc)||'').toUpperCase();
 // filtro Leste/DPL/ULTRA nas rodadas dos robôs: linha a linha (cópia só para exibir, nunca gravar)
 const jobEmp=j=>{if(!j||!S.emp)return j;const its=(j.itens||[]).filter(x=>itParc(x)===S.emp);if(!its.length)return null;const ks=new Set(its.map(x=>x.key||x.rid));const res={};for(const [k,v] of Object.entries(j.res||{}))if(ks.has(k))res[k]=v;return{...j,itens:its,res,_filtro:true}};
@@ -2050,6 +2050,14 @@ tr.cqh{display:none!important}
 .cqpop .cqr{display:flex;gap:6px;justify-content:flex-end}
 .cqpop button{background:#2a2d3a;border:1px solid #3a3d4a;color:inherit;border-radius:6px;padding:5px 10px;cursor:pointer}
 .cqpop button.pri{background:#ff7a1a;border-color:#ff7a1a;color:#111;font-weight:600}
+.cqpop{width:230px!important;padding:8px!important;gap:6px!important;font-size:12px!important}
+.cqpop input[type=search]{height:26px!important;min-height:0!important;padding:3px 8px!important;font-size:12px!important;width:100%!important;box-sizing:border-box}
+.cqpop label{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;padding:2px 4px!important;margin:0!important;font-size:12px!important;font-weight:400!important;line-height:1.3!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cqpop input[type=checkbox]{all:revert;width:13px!important;height:13px!important;min-width:13px!important;margin:0!important;padding:0!important;flex:0 0 13px!important;accent-color:#ff7a1a;cursor:pointer}
+.cqpop label span:not(.n){overflow:hidden;text-overflow:ellipsis}
+.cqpop .cql{max-height:200px!important}
+.cqpop .cqr{gap:6px!important}
+.cqpop button{padding:3px 10px!important;font-size:12px!important;height:auto!important;min-height:0!important}
 </style>
 <script>
 /* FILTRO EM CADA COLUNA (como no Excel), com seleção de vários valores — pedido do Thiago, 30/12 */
